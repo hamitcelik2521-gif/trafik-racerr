@@ -1920,4 +1920,94 @@ function buildVehicleMesh(cfg, isPlayer = false) {
   }
 
   if (cfg.id === 2) {
-    const wingY = baseY + h * 0.5 + 0.
+    const wingY = baseY + h * 0.5 + 0.if (cfg.id === 2) {
+// --- GARAJ LİSTELERİ VE YARIŞA BAŞLA BAĞLANTISI ---
+(function initGarageAndStart() {
+  const startBtn = document.getElementById('startRaceBtn');
+  const envGridEl = document.getElementById('envGrid');
+  const carListEl = document.getElementById('carList');
+  const garageModalEl = document.getElementById('garageModal');
+
+  const envList =
+    typeof ENVIRONMENTS !== 'undefined' && Array.isArray(ENVIRONMENTS)
+      ? ENVIRONMENTS
+      : [];
+
+  const carArray =
+    typeof CARS !== 'undefined' && Array.isArray(CARS)
+      ? CARS
+      : typeof VEHICLES !== 'undefined' && Array.isArray(VEHICLES)
+      ? VEHICLES
+      : typeof CAR_CONFIGS !== 'undefined' && Array.isArray(CAR_CONFIGS)
+      ? CAR_CONFIGS
+      : [];
+
+  let selectedEnvId = envList[0]?.id ?? 0;
+  let selectedCarId = carArray[0]?.id ?? 0;
+
+  if (envGridEl && envList.length > 0) {
+    envGridEl.innerHTML = '';
+    envList.forEach((env, idx) => {
+      const idVal = env.id ?? idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'env-card' + (idVal === selectedEnvId ? ' active selected' : '');
+      btn.innerHTML = `<strong>${env.name || env.title || idVal}</strong>${
+        env.desc ? <span>${env.desc}</span> : ''
+      }`;
+      btn.addEventListener('click', () => {
+        selectedEnvId = idVal;
+        envGridEl.querySelectorAll('button').forEach((b) => b.classList.remove('active', 'selected'));
+        btn.classList.add('active', 'selected');
+        if (typeof setEnvironment === 'function') setEnvironment(env);
+        else if (typeof applyEnvironment === 'function') applyEnvironment(env);
+      });
+      envGridEl.appendChild(btn);
+    });
+  }
+
+  if (carListEl && carArray.length > 0) {
+    carListEl.innerHTML = '';
+    carArray.forEach((car, idx) => {
+      const idVal = car.id ?? idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'car-card' + (idVal === selectedCarId ? ' active selected' : '');
+      btn.innerHTML = `<strong>${car.name || car.model || idVal}</strong>${
+        car.price !== undefined ? <span>${car.price}</span> : ''
+      }`;
+      btn.addEventListener('click', () => {
+        selectedCarId = idVal;
+        carListEl.querySelectorAll('button').forEach((b) => b.classList.remove('active', 'selected'));
+        btn.classList.add('active', 'selected');
+        if (typeof selectCar === 'function') selectCar(car);
+        else if (typeof setPlayerCar === 'function') setPlayerCar(car);
+      });
+      carListEl.appendChild(btn);
+    });
+  }
+
+  if (startBtn) {
+    startBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (garageModalEl) {
+        garageModalEl.style.display = 'none';
+        garageModalEl.classList.remove('open', 'active', 'show');
+      }
+      if (typeof startRace === 'function') {
+        startRace(selectedEnvId, selectedCarId);
+      } else if (typeof startGame === 'function') {
+        startGame(selectedEnvId, selectedCarId);
+      } else if (typeof beginRace === 'function') {
+        beginRace(selectedEnvId, selectedCarId);
+      } else {
+        window.dispatchEvent(
+          new CustomEvent('race:start', {
+            detail: { envId: selectedEnvId, carId: selectedCarId }
+          })
+        );
+      }
+    });
+  }
+})();
+   </script>
